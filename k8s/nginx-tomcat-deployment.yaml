@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-tomcat-deployment
+  namespace: web-apps
+  labels:
+    app: nginx-tomcat
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: nginx-tomcat
+  template:
+    metadata:
+      labels:
+        app: nginx-tomcat
+    spec:
+      containers:
+      - name: nginx
+        image: myharbor:80/library/nginx:latest
+        ports:
+        - containerPort: 80
+        volumeMounts:
+        - name: nfs-data
+          mountPath: /usr/local/nginx/conf/nginx.conf
+          subPath: tomcat-nginx/config/nginx/nginx.conf
+        - name: nfs-data
+          mountPath: /usr/local/nginx/logs
+          subPath: tomcat-nginx/logs/nginx
+      volumes:
+      - name: nfs-data
+        persistentVolumeClaim:
+          claimName: pvc-web

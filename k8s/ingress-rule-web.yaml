@@ -1,0 +1,29 @@
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: web-ingress
+  namespace: web-apps
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+    nginx.ingress.kubernetes.io/use-regex: "true"
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: jasmine.com
+    http:
+      paths:
+      - path: /php(/|$)(.*) 
+        pathType: Prefix
+        backend:
+          service:
+            name: nginx-php-service
+            port:
+              number: 80
+      - path: /tomcat(/|$)(.*)
+        pathType: Prefix
+        backend:
+          service:
+            name: nginx-tomcat-service
+            port:
+              number: 80

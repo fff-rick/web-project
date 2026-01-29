@@ -1,0 +1,5 @@
+{
+    "exec-opts": ["native.cgroupdriver=systemd"],
+    "registry-mirrors": [],
+    "insecure-registries": ["myharbor:80", "172.23.199.161:80"]
+}

@@ -1,0 +1,63 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: logstash
+  namespace: web-apps
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: logstash
+  template:
+    metadata:
+      labels:
+        app: logstash
+    spec:
+      nodeSelector:
+        elk-node: "true"
+      containers:
+      - name: logstash
+        image: myharbor:80/library/logstash:7.14.0
+        command: ["/usr/share/logstash/bin/logstash"]
+        args:
+          - "--path.settings=/usr/share/logstash/config"
+          - "--config.reload.automatic"
+        volumeMounts:
+        - name: config
+          mountPath: /usr/share/logstash/config/logstash.yml
+          subPath: logstash/config/logstash.yml
+        - name: config
+          mountPath: /usr/share/logstash/pipeline/nginx.conf
+          subPath: logstash/config/nginx.conf
+        - name: config
+          mountPath: /usr/share/logstash/pipeline/tomcat.conf
+          subPath: logstash/config/tomcat.conf
+        - name: config
+          mountPath: /usr/share/logstash/config/pipelines.yml
+          subPath: logstash/config/pipelines.yml
+        - name: logs
+          mountPath: /mnt/logs
+      volumes:
+      - name: config
+        persistentVolumeClaim:
+          claimName: pvc-lg-kb
+      - name: logs
+        persistentVolumeClaim:
+          claimName: pvc-web
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: logstash
+  namespace: web-apps
+spec:
+  type: NodePort
+  selector:
+    app: logstash
+  ports:
+  - port: 5044
+    targetPort: 5044
+    name: beats
+  - port: 9600
+    targetPort: 9600
+    name: http

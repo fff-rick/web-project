@@ -1,0 +1,13 @@
+- pipeline.id: nginx
+  path.config: "/usr/share/logstash/pipeline/nginx.conf"
+  pipeline.workers: 2
+  pipeline.batch.size: 125
+  queue.type: persisted
+  queue.max_bytes: 1gb
+  
+- pipeline.id: tomcat
+  path.config: "/usr/share/logstash/pipeline/tomcat.conf"
+  pipeline.workers: 2
+  pipeline.batch.size: 125
+  queue.type: persisted
+  queue.max_bytes: 1gb

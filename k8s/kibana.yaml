@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kibana
+  namespace: web-apps
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kibana
+  template:
+    metadata:
+      labels:
+        app: kibana
+    spec:
+      nodeSelector:
+        elk-node: "true"
+      containers:
+      - name: kibana
+        image: myharbor:80/library/kibana:7.14.0
+        ports:
+        - containerPort: 5601
+        env:
+        - name: ELASTICSEARCH_HOSTS
+          value: "http://elasticsearch.web-apps.svc.cluster.local:9200"
+        - name: SERVER_BASEPATH		#不用根目录更加安全
+          value: "/_kibana"
+        - name: SERVER_REWRITEBASEPATH
+          value: "true"
+        volumeMounts:
+        - name: config
+          mountPath: /usr/share/kibana/config/kibana.yml
+          subPath: kibana/config/kibana.yml  
+      volumes:
+      - name: config
+        persistentVolumeClaim:
+          claimName: pvc-lg-kb
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kibana
+  namespace: web-apps    
+spec:
+  type: NodePort
+  selector:
+    app: kibana
+  ports:
+  - port: 80			#供ingress发布服务
+    targetPort: 5601
+    nodePort: 30001

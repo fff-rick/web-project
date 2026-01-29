@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tomcat-deployment
+  namespace: web-apps
+  labels:
+    app: tomcat-app
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: tomcat-app
+  template:
+    metadata:
+      labels:
+        app: tomcat-app
+    spec:
+      containers:
+      - name: tomcat
+        image: myharbor:80/library/tomcat:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8080
+        env:
+        - name: CATALINA_OPTS
+          value: "-Djava.awt.headless=true"
+        volumeMounts:
+        - name: nfs-data
+          mountPath: /usr/local/tomcat/webapps
+          subPath: tomcat-nginx/data
+        - name: nfs-data
+          mountPath: /usr/local/tomcat/conf
+          subPath: tomcat-nginx/config/tomcat
+        - name: nfs-data
+          mountPath: /usr/local/tomcat/logs
+          subPath: tomcat-nginx/logs/tomcat
+      volumes:
+      - name: nfs-data
+        persistentVolumeClaim:
+          claimName: pvc-web

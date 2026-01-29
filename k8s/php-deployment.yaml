@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: php-deployment
+  namespace: web-apps
+  labels:
+    app: php-app
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: php-app
+  template:
+    metadata:
+      labels:
+        app: php-app
+    spec:
+      containers:
+      - name: php
+        image: myharbor:80/library/phpfpm:latest
+        ports:
+        - containerPort: 9000
+        volumeMounts:
+        - name: nfs-data
+          mountPath: /usr/local/nginx/html
+          subPath: nginx-php/data
+        - name: nfs-data
+          mountPath: /var/log/php
+          subPath: nginx-php/logs/php
+        - name: nfs-data
+          mountPath: /etc/php-fpm.d/www.conf
+          subPath: nginx-php/config/www.conf
+      volumes:
+      - name: nfs-data
+        persistentVolumeClaim:
+          claimName: pvc-web

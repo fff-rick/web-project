@@ -1,0 +1,24 @@
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: logstash-kibana-pv
+  labels:
+    type: nfs
+    app: logstash-kibana
+spec:
+  capacity:
+    storage: 40Gi
+  volumeMode: Filesystem
+  accessModes:
+    - ReadWriteMany 
+  persistentVolumeReclaimPolicy: Retain
+  mountOptions:
+    - hard
+    - nfsvers=4.2
+    - noac
+    - sync
+    - actimeo=5
+  nfs:
+    server: 172.26.215.230
+    path: /nfs_share/web/elk/

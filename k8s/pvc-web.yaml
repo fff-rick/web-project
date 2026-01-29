@@ -1,0 +1,17 @@
+---
+kind: PersistentVolumeClaim
+apiVersion: v1
+metadata:
+  name: pvc-web
+  namespace: web-apps	#指定名称空间
+spec:
+  storageClassName: nfs
+  volumeMode: Filesystem		
+  accessModes:					
+    - ReadWriteMany
+  resources:				
+    requests:
+      storage: 5Gi
+  selector:
+    matchLabels:
+      type: nfs

@@ -1,0 +1,27 @@
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: nfs-web-pv
+  labels:
+    type: nfs
+spec:
+  capacity:
+    storage: 10Gi
+  volumeMode: Filesystem
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: nfs
+  mountOptions:
+    - hard
+    - nfsvers=4.2
+    # 禁用属性缓存
+    - noac
+    # 同步写入
+    - sync
+    # 不缓存目录属性
+    - actimeo=5
+  nfs:
+    path: /nfs_share/web	 #网站文件夹路径
+    server: 172.26.215.230   #NFS服务器 IP
